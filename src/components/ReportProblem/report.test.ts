@@ -24,7 +24,7 @@ describe("problem reports", () => {
 	it("lists the version, install and recent errors", () => {
 		expect(buildReport("problem", info)).toBe(
 			[
-				"Spicy Lyrics TTML Tool 0.23.0 Beta 2, 5a26c9e",
+				"Spicy Lyrics TTML Tool, VictorGugug fork 0.23.0 Beta 2, 5a26c9e",
 				"App: Desktop, Windows installer (.exe)",
 				"OS: Windows 10.0.26100 (x86_64)",
 				"Design: Spicy Lyrics on",
@@ -87,7 +87,7 @@ describe("problem reports", () => {
 
 	it("fills in the bug report form", () => {
 		const url = new URL(issueUrl("problem", info, "details"));
-		expect(url.pathname).toBe("/spicylyrics/ttml-tool/issues/new");
+		expect(url.pathname).toBe("/VictorGugug/NaeNae-AMLL-TTML-TOOL/issues/new");
 		expect(url.searchParams.get("template")).toBe("bug_report.yml");
 		expect(url.searchParams.get("version")).toBe("0.23.0-2");
 		expect(url.searchParams.get("diagnostics")).toBe("details");

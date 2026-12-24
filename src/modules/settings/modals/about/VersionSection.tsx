@@ -38,7 +38,7 @@ export const VersionSection = ({ t }: Pick<AboutSettings, "t">) => (
 									t("aboutModal.unknown", "Unknown")
 								) : (
 									<ExternalLink
-										href={`https://github.com/spicylyrics/ttml-tool/commit/${GIT_COMMIT}`}
+										href={`https://github.com/VictorGugug/NaeNae-AMLL-TTML-TOOL/commit/${GIT_COMMIT}`}
 									>
 										{GIT_COMMIT}
 									</ExternalLink>

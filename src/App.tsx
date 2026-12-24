@@ -133,6 +133,7 @@ import {
 	ToolMode,
 	toolModeAtom,
 } from "./states/main.ts";
+import { UPDATES_ENABLED } from "./states/update.ts";
 import { generateGradient, generateRadixScale } from "./utils/colorScale.ts";
 import { attachDroppedFilePath } from "./utils/droppedFilePath.ts";
 import { listenNativeFileDrop } from "./utils/nativeFileDrop.ts";
@@ -372,7 +373,7 @@ function App() {
 	}, [initCustomBackgroundImage, initCustomFont]);
 
 	useEffect(() => {
-		if (!import.meta.env.TAURI_ENV_PLATFORM) return;
+		if (!UPDATES_ENABLED || !import.meta.env.TAURI_ENV_PLATFORM) return;
 		// Flatpak and package-manager installs check too, then download the
 		// new version from the release page instead of installing it.
 		checkUpdate(true);

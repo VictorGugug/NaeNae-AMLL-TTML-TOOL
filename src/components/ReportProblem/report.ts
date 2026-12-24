@@ -33,7 +33,8 @@ export interface ReportInfo {
 	errors: readonly LoggedError[];
 }
 
-export const REPOSITORY = "https://github.com/spicylyrics/ttml-tool";
+export const REPOSITORY =
+	"https://github.com/VictorGugug/NaeNae-AMLL-TTML-TOOL";
 export const DISCORD_FORUM_URL =
 	"https://discord.com/channels/1369992682214264993/1558259984318603334";
 
@@ -100,7 +101,7 @@ export function buildReport(
 			? `Website${info.host ? ` (${info.host})` : ""}`
 			: `Desktop, ${INSTALL_LABELS[info.install]}`;
 	const lines = [
-		`Spicy Lyrics TTML Tool ${versionLabel(info.version)}${commit}`,
+		`Spicy Lyrics TTML Tool, VictorGugug fork ${versionLabel(info.version)}${commit}`,
 		`App: ${app}`,
 		`OS: ${info.os}`,
 	];

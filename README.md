@@ -12,6 +12,8 @@
 
 </div>
 
+> **This is a fork.** It is the [official tool](https://github.com/spicylyrics/ttml-tool) plus work that is not in it: versions of a song inside one project, recent projects you can relocate, a new Projects window, a smooth auto-scroll setting and a project step in the beginner guide. Get it from [Releases](https://github.com/VictorGugug/NaeNae-AMLL-TTML-TOOL/releases). It does not update itself, and the website, badges and package links below belong to the official tool.
+
 The editor for making synced lyrics for [Spicy Lyrics](https://spicylyrics.org/): write the words, tap them to the song, check how they look, export a TTML. It runs in your browser with nothing to install, or as a desktop app.
 
 ## Tap along, word by word

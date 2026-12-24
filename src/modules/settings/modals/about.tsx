@@ -1,4 +1,5 @@
 import { Flex } from "@radix-ui/themes";
+import { UPDATES_ENABLED } from "$/states/update";
 import { AboutHeader } from "./about/AboutHeader";
 import { CommunitySection } from "./about/CommunitySection";
 import { CreditsSection } from "./about/CreditsSection";
@@ -16,7 +17,7 @@ export const SettingsAboutTab = () => {
 		<Flex direction="column" gap="4">
 			<AboutHeader {...state} />
 
-			<UpdateSection {...state} />
+			{UPDATES_ENABLED && <UpdateSection {...state} />}
 
 			<MaintainersSection {...state} />
 

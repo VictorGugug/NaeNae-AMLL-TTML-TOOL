@@ -16,6 +16,8 @@ export type UpdateStatus =
 	/** The check found an update but installing it failed. */
 	| "install-failed";
 
+export const UPDATES_ENABLED: boolean = false;
+
 export const updateStatusAtom = atom<UpdateStatus>("idle");
 export const updateInfoAtom = atom<Update | null>(null);
 export const updateProgressAtom = atom<number>(0);
