@@ -12,6 +12,7 @@ const fs = vi.hoisted(() => ({
 	files: new Map<string, string>(),
 	dirs: new Map<string, { name: string; isDirectory: boolean }[]>(),
 	mkdir: vi.fn(async () => undefined),
+	remove: vi.fn(async () => undefined),
 	exists: vi.fn(async () => true),
 	readDir: vi.fn(async (dir: string) => fs.dirs.get(dir) ?? []),
 	readTextFile: vi.fn(async (path: string) => {
@@ -23,6 +24,13 @@ const fs = vi.hoisted(() => ({
 const save = vi.hoisted(() => ({
 	saveProject: vi.fn(async () => true),
 	moveToOldFolder: vi.fn(async () => "moved"),
+}));
+const opened = vi.hoisted(() => ({
+	loadProjectFromDir: vi.fn(async () => true),
+}));
+const recent = vi.hoisted(() => ({
+	removeRecentProject: vi.fn(async () => undefined),
+	upsertRecentProject: vi.fn(),
 }));
 const picked = vi.hoisted(() => ({
 	open: vi.fn(async () => "E:/Music/clean.flac" as string | null),
@@ -55,10 +63,8 @@ vi.mock("./audio-io", () => ({
 	AUDIO_EXTS: new Set(["flac"]),
 	readAudioFileAt: async () => picked.audio,
 }));
-vi.mock("./recent-projects", () => ({
-	removeRecentProject: vi.fn(),
-	upsertRecentProject: vi.fn(),
-}));
+vi.mock("./recent-projects", () => recent);
+vi.mock("./project-open", () => opened);
 vi.mock("./project-save", () => save);
 vi.mock("./state", () => atoms);
 
@@ -66,6 +72,7 @@ import { isProjectManifest } from "./manifest";
 import { getMainProjectDir } from "./project-folder-sync";
 import {
 	createProjectVersion,
+	deleteProjectVersion,
 	groupByMainProject,
 	listProjectVersions,
 	listVersionsOfDir,
@@ -334,5 +341,64 @@ describe("project versions", () => {
 			expect(save.saveProject).not.toHaveBeenCalled();
 			expect(store.get(atoms.projectAudioFileAtom)).toBeUndefined();
 		});
+	});
+});
+
+describe("deleting a version", () => {
+	const DIR = `${MAIN}/Censored`;
+	type VersionStore = Parameters<typeof deleteProjectVersion>[0];
+	const run = (
+		store: ReturnType<typeof makeStore>,
+		dir: string,
+		keepFiles = false,
+	) =>
+		deleteProjectVersion(store as unknown as VersionStore, t, dir, {
+			keepFiles,
+		});
+
+	it("deletes only that version's folder and its recent entry", async () => {
+		expect(await run(makeStore(MAIN, main), DIR)).toBe(true);
+		expect(fs.remove).toHaveBeenCalledExactlyOnceWith(DIR, {
+			recursive: true,
+		});
+		expect(recent.removeRecentProject).toHaveBeenCalledWith(DIR);
+		expect(opened.loadProjectFromDir).not.toHaveBeenCalled();
+	});
+
+	it("moves the folder to old when its files are kept", async () => {
+		expect(await run(makeStore(MAIN, main), DIR, true)).toBe(true);
+		expect(save.moveToOldFolder).toHaveBeenCalledWith(MAIN, "Censored");
+		expect(fs.remove).not.toHaveBeenCalled();
+	});
+
+	it("opens the main version before deleting the open one", async () => {
+		const store = makeStore(DIR, censored);
+		expect(await run(store, DIR)).toBe(true);
+		expect(opened.loadProjectFromDir).toHaveBeenCalledWith(MAIN, store, t);
+
+		opened.loadProjectFromDir.mockResolvedValueOnce(false);
+		fs.remove.mockClear();
+		expect(await run(store, DIR)).toBe(false);
+		expect(fs.remove).not.toHaveBeenCalled();
+	});
+
+	it("saves unsaved changes first when the files are kept", async () => {
+		save.saveProject.mockResolvedValue(false);
+		expect(await run(makeStore(DIR, censored, true), DIR, true)).toBe(false);
+		expect(save.moveToOldFolder).not.toHaveBeenCalled();
+	});
+
+	it("refuses the main version and folders that are not versions", async () => {
+		const store = makeStore(MAIN, main);
+		for (const dir of [MAIN, `${MAIN}/Old copy`, `${MAIN}/Empty`])
+			expect(await run(store, dir)).toBe(false);
+		expect(fs.remove).not.toHaveBeenCalled();
+	});
+
+	it("keeps the recent entry when the folder can't be deleted", async () => {
+		fs.remove.mockRejectedValueOnce(new Error("locked"));
+		expect(await run(makeStore(MAIN, main), DIR)).toBe(false);
+		expect(recent.removeRecentProject).not.toHaveBeenCalled();
+		expect(toast.error).toHaveBeenCalled();
 	});
 });

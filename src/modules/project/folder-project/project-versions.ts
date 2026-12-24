@@ -1,6 +1,12 @@
 import { isTauri } from "@tauri-apps/api/core";
 import { open } from "@tauri-apps/plugin-dialog";
-import { exists, mkdir, readDir, readTextFile } from "@tauri-apps/plugin-fs";
+import {
+	exists,
+	mkdir,
+	readDir,
+	readTextFile,
+	remove,
+} from "@tauri-apps/plugin-fs";
 import type { getDefaultStore } from "jotai";
 import { toast } from "react-toastify";
 import { uid } from "uid";
@@ -17,7 +23,9 @@ import {
 } from "./manifest";
 import { getMainProjectDir, splitDirPath } from "./project-folder-sync";
 import { toSafeFolderName } from "./project-naming";
+import { loadProjectFromDir } from "./project-open";
 import { moveToOldFolder, saveProject } from "./project-save";
+import { removeRecentProject } from "./recent-projects";
 import {
 	activeProjectDirAtom,
 	activeProjectManifestAtom,
@@ -249,6 +257,47 @@ export async function createProjectVersion(
 		return false;
 	}
 	log(`Created project version: ${next.name} (${dir})`);
+	return true;
+}
+
+export async function deleteProjectVersion(
+	store: Store,
+	t: TFunc,
+	dir: string,
+	{ keepFiles = false }: { keepFiles?: boolean } = {},
+): Promise<boolean> {
+	if (!isTauri()) return false;
+	const fail = () => {
+		toast.error(
+			t("error.projectVersionDeleteFailed", "Could not delete the version"),
+		);
+		return false;
+	};
+
+	const { parent, base } = splitDirPath(dir);
+	const manifest = await readManifestAt(dir);
+	const main = parent ? await readManifestAt(parent) : null;
+	if (!manifest?.variant || manifest.linked || !main || main.variant) {
+		logError(`Not a project version folder: ${dir}`);
+		return fail();
+	}
+
+	const activeDir = store.get(activeProjectDirAtom);
+	if (activeDir && sameDir(activeDir, dir)) {
+		if (keepFiles && store.get(isDirtyAtom) && !(await saveProject(store, t)))
+			return false;
+		if (!(await loadProjectFromDir(parent, store, t))) return false;
+	}
+
+	try {
+		if (keepFiles) await moveToOldFolder(parent, base);
+		else await remove(assertSafePath(parent, base), { recursive: true });
+	} catch (e) {
+		logError(`Failed to delete version folder: ${dir}`, e);
+		return fail();
+	}
+	await removeRecentProject(dir);
+	log(`Deleted project version: ${manifest.name} (${dir})`);
 	return true;
 }
 

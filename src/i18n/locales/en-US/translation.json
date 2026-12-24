@@ -523,6 +523,10 @@
     "newVersion": "New version",
     "versionHint": "Saves this project, then copies its lyrics and audio into a subfolder you can edit on its own",
     "createVersion": "Create",
+    "deleteVersion": "Delete version",
+    "deleteVersionTitle": "Delete {name}?",
+    "deleteVersionDescription": "This version's folder is permanently deleted with everything in it, unless you keep its files. The other versions are not touched.",
+    "deleteVersionKeepFiles": "Keep its files in the project's old folder",
     "replaceAudio": "Change audio",
     "groupOptions": "Options",
     "keepOldFiles": "Keep old files",
@@ -1444,6 +1448,7 @@
     "projectVersionInvalidName": "Enter a version name that can be used as a folder name",
     "projectVersionExists": "A file or folder named {name} already exists in this project",
     "projectVersionCreateFailed": "Failed to create the version",
+    "projectVersionDeleteFailed": "Could not delete the version",
     "projectKeepOldFailed": "Could not move the old file to old",
     "openFolderFailed": "Could not open the folder"
   },

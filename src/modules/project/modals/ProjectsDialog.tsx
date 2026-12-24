@@ -51,6 +51,7 @@ import {
 } from "$/modules/project/folder-project/linked-projects";
 import {
 	createProjectVersion,
+	deleteProjectVersion,
 	groupByMainProject,
 	listProjectVersions,
 	listVersionsOfDir,
@@ -549,6 +550,7 @@ const VersionsSection = ({
 	const [versions, setVersions] = useState<ProjectVersionEntry[]>([]);
 	const [label, setLabel] = useState("");
 	const [creating, setCreating] = useState(false);
+	const setConfirmDialog = useSetAtom(confirmDialogAtom);
 
 	useEffect(() => {
 		let cancelled = false;
@@ -584,6 +586,43 @@ const VersionsSection = ({
 		[openProjectFromDir, onClose],
 	);
 
+	const handleDelete = useCallback(
+		(version: ProjectVersionEntry) => {
+			setConfirmDialog({
+				open: true,
+				title: t("projectsDialog.deleteVersionTitle", "Delete {name}?", {
+					name: version.variant,
+				}),
+				description: t(
+					"projectsDialog.deleteVersionDescription",
+					"This version's folder is permanently deleted with everything in it, unless you keep its files. The other versions are not touched.",
+				),
+				confirmText: t("projectsDialog.deleteVersion", "Delete version"),
+				destructive: true,
+				checkbox: {
+					label: t(
+						"projectsDialog.deleteVersionKeepFiles",
+						"Keep its files in the project's old folder",
+					),
+					checked: store.get(projectKeepOldFilesAtom) === true,
+				},
+				onConfirm: async (keepFiles) => {
+					const deleted = await deleteProjectVersion(
+						store,
+						t as (key: string, fallback?: string) => string,
+						version.dir,
+						{ keepFiles },
+					);
+					if (deleted)
+						setVersions((list) =>
+							list.filter((entry) => !sameDir(entry.dir, version.dir)),
+						);
+				},
+			});
+		},
+		[setConfirmDialog, store, t],
+	);
+
 	return (
 		<SettingsGroup title={t("projectsDialog.versions", "Versions")}>
 			<RowPair>
@@ -612,6 +651,21 @@ const VersionsSection = ({
 								>
 									{t("projectsDialog.openVersion", "Switch")}
 								</Button>
+							)}
+							{version.variant && (
+								<IconButton
+									size="1"
+									variant="ghost"
+									color="gray"
+									title={t("projectsDialog.deleteVersion", "Delete version")}
+									aria-label={t(
+										"projectsDialog.deleteVersion",
+										"Delete version",
+									)}
+									onClick={() => handleDelete(version)}
+								>
+									<DeleteRegular />
+								</IconButton>
 							)}
 						</SettingRow>
 					);
