@@ -30,6 +30,7 @@ import { saveLyricsOnly, saveProject } from "./folder-project/project-save";
 import {
 	activeProjectDirAtom,
 	activeProjectManifestAtom,
+	projectAudioDirtyAtom,
 } from "./folder-project/state";
 import { copyTTML, saveTTML } from "./ttml-save";
 
@@ -231,6 +232,22 @@ describe("shared TTML save action", () => {
 			}),
 		);
 		expect(saveFile).not.toHaveBeenCalled();
+	});
+	it("saves the full folder project when audio was replaced in memory", async () => {
+		const store = setup();
+		store.set(activeProjectDirAtom, "C:/project");
+		store.set(activeProjectManifestAtom, {
+			version: 1,
+			name: "Project",
+			lyricFile: "lyrics.ttml",
+			audioFile: "old.flac",
+			createdAt: 1,
+			updatedAt: 1,
+		});
+		store.set(projectAudioDirtyAtom, true);
+		expect(await saveTTML(store, t)).toBe(true);
+		expect(saveProject).toHaveBeenCalledOnce();
+		expect(saveLyricsOnly).not.toHaveBeenCalled();
 	});
 	it("still rescues a standalone copy when the project layer throws", async () => {
 		const store = setup();

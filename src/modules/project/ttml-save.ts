@@ -20,6 +20,7 @@ import { saveLyricsOnly, saveProject } from "./folder-project/project-save";
 import {
 	activeProjectDirAtom,
 	activeProjectManifestAtom,
+	projectAudioDirtyAtom,
 } from "./folder-project/state";
 import {
 	type PreparedTTML,
@@ -167,10 +168,14 @@ export function saveTTML(
 		store,
 		t,
 		async (prepared) => {
-			if (options.project)
-				return saveProject(store, t, { prepared, onSaved: options.onSaved });
 			const dir = optionalRead(store, activeProjectDirAtom, recovery);
 			const manifest = optionalRead(store, activeProjectManifestAtom, recovery);
+			const audioDirty = optionalRead(store, projectAudioDirtyAtom, recovery);
+			if (
+				options.project ||
+				(!recovery && audioDirty && dir && manifest && !manifest.linked)
+			)
+				return saveProject(store, t, { prepared, onSaved: options.onSaved });
 			if (dir && manifest) {
 				let saved = false;
 				let shouldFallback = false;

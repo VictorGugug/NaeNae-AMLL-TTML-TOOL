@@ -54,6 +54,7 @@ import { upsertRecentProject } from "./recent-projects";
 import {
 	activeProjectDirAtom,
 	activeProjectManifestAtom,
+	projectAudioDirtyAtom,
 	projectAudioFileAtom,
 } from "./state";
 import {
@@ -322,6 +323,7 @@ export async function createProject(store: Store, t: TFunc): Promise<void> {
 			store.set(startFreshLyricDocumentAtom);
 			store.set(saveFileNameAtom, "");
 			store.set(projectAudioFileAtom, null);
+			store.set(projectAudioDirtyAtom, false);
 			audioEngine.unloadMusic();
 			store.set(activeProjectDirAtom, pickedDir);
 			store.set(activeProjectManifestAtom, nextManifest);
@@ -463,6 +465,7 @@ export async function saveProject(
 
 		store.set(activeProjectDirAtom, dir);
 		store.set(activeProjectManifestAtom, nextManifest);
+		if (audioFile) store.set(projectAudioDirtyAtom, false);
 		await rememberProjectWorkspace(store, getMainProjectDir(dir, nextManifest));
 		store.set(saveFileNameAtom, lyricFileName);
 		store.set(markLyricsSavedAtom, lyric);

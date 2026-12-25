@@ -42,6 +42,7 @@ import { upsertRecentProject } from "./recent-projects";
 import {
 	activeProjectDirAtom,
 	activeProjectManifestAtom,
+	projectAudioDirtyAtom,
 	projectAudioFileAtom,
 } from "./state";
 import {
@@ -215,6 +216,7 @@ export async function loadProjectFromDir(
 	store.set(startFreshLyricDocumentAtom);
 	store.set(saveFileNameAtom, lyricFileName);
 	store.set(projectAudioFileAtom, audioFile);
+	store.set(projectAudioDirtyAtom, false);
 
 	store.set(activeProjectDirAtom, dir);
 	store.set(activeProjectManifestAtom, nextManifest);
@@ -373,6 +375,7 @@ export async function importProjectDir(
 	store.set(startFreshLyricDocumentAtom);
 	store.set(saveFileNameAtom, lyricFileName);
 	store.set(projectAudioFileAtom, audioFile);
+	store.set(projectAudioDirtyAtom, false);
 	store.set(activeProjectDirAtom, dir);
 	store.set(activeProjectManifestAtom, nextManifest);
 	await rememberProjectWorkspace(store, dir);
@@ -476,7 +479,7 @@ export async function openProjectFromDir(
 		}
 	};
 
-	if (store.get(isDirtyAtom)) {
+	if (store.get(isDirtyAtom) || store.get(projectAudioDirtyAtom)) {
 		store.set(confirmDialogAtom, {
 			open: true,
 			title: t("confirmDialog.openFile.title", "Open another file?"),
@@ -525,7 +528,7 @@ export async function openProject(store: Store, t: TFunc): Promise<void> {
 		}
 	};
 
-	if (store.get(isDirtyAtom)) {
+	if (store.get(isDirtyAtom) || store.get(projectAudioDirtyAtom)) {
 		store.set(confirmDialogAtom, {
 			open: true,
 			title: t("confirmDialog.openFile.title", "Open another file?"),

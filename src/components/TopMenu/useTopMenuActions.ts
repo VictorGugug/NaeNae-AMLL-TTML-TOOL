@@ -12,6 +12,7 @@ import { getGuideUrl } from "$/modules/onboarding/logic";
 import {
 	activeProjectDirAtom,
 	activeProjectManifestAtom,
+	projectAudioDirtyAtom,
 	projectAudioFileAtom,
 } from "$/modules/project/folder-project/state";
 import {
@@ -122,6 +123,7 @@ export const useTopMenuActions = () => {
 			store.set(activeProjectDirAtom, null);
 			store.set(activeProjectManifestAtom, null);
 			store.set(projectAudioFileAtom, null);
+			store.set(projectAudioDirtyAtom, false);
 			setProjectId(uid());
 			setSaveFileName("lyric.ttml");
 		};

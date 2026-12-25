@@ -5,6 +5,7 @@ import {
 	activeProjectManifestAtom,
 	pendingAudioFileAtom,
 	pendingAudioPathAtom,
+	projectAudioDirtyAtom,
 	projectAudioFileAtom,
 } from "$/modules/project/folder-project/state";
 import { projectIdAtom } from "$/states/main";
@@ -61,6 +62,7 @@ describe("shared audio load", () => {
 		const audio = new File([], "new.mp3");
 		await loadAudioFile(store, audio, async () => undefined);
 		expect(store.get(projectAudioFileAtom)).toBe(audio);
+		expect(store.get(projectAudioDirtyAtom)).toBe(true);
 		expect(store.get(activeProjectManifestAtom)).toBe(manifest);
 	});
 

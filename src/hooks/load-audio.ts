@@ -4,6 +4,7 @@ import {
 	activeProjectDirAtom,
 	pendingAudioFileAtom,
 	pendingAudioPathAtom,
+	projectAudioDirtyAtom,
 	projectAudioFileAtom,
 } from "$/modules/project/folder-project/state";
 
@@ -31,6 +32,9 @@ export async function loadAudioFile(
 	}
 	store.set(pendingAudioFileAtom, audio);
 	store.set(pendingAudioPathAtom, getDialogPath(audio));
-	if (originDir) store.set(projectAudioFileAtom, audio);
+	if (originDir) {
+		store.set(projectAudioFileAtom, audio);
+		store.set(projectAudioDirtyAtom, true);
+	}
 	return true;
 }

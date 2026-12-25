@@ -82,6 +82,7 @@ vi.mock("./recent-projects", () => ({
 vi.mock("./state", () => ({
 	activeProjectDirAtom: {},
 	activeProjectManifestAtom: {},
+	projectAudioDirtyAtom: {},
 	projectAudioFileAtom: {},
 	workspaceDirAtom,
 	workspaceProjectsAtom: {},

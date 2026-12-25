@@ -9,6 +9,9 @@ export const activeProjectManifestAtom = atom<ProjectManifest | null>(null);
 
 export const projectAudioFileAtom = atom<File | null>(null);
 
+/** True when the open project's audio was replaced in memory and not yet saved to disk. */
+export const projectAudioDirtyAtom = atom(false);
+
 export const pendingAudioFileAtom = atom<File | null>(null);
 
 export const createProjectPromptAtom = atom(false);

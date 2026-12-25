@@ -12,7 +12,10 @@ import { toast } from "react-toastify";
 import { uid } from "uid";
 import { getProjectList } from "$/modules/project/autosave/autosave";
 import { maybePromptCreateProject } from "$/modules/project/folder-project/project-create";
-import { pendingLyricSourceAtom } from "$/modules/project/folder-project/state";
+import {
+	activeProjectDirAtom,
+	pendingLyricSourceAtom,
+} from "$/modules/project/folder-project/state";
 import { parseLyricFile } from "$/modules/project/logic/lyric-file-open";
 import { getSuggestedTtmlFileName } from "$/modules/project/logic/metadata-filename";
 import { isProjectMatch } from "$/modules/project/logic/project-match";
@@ -23,8 +26,10 @@ import {
 import { confirmDialogAtom } from "$/states/dialogs";
 import {
 	isDirtyAtom,
+	lyricLinesAtom,
 	newLyricLinesAtom,
 	projectIdAtom,
+	savedLyricLinesAtom,
 	saveFileNameAtom,
 	startFreshLyricDocumentAtom,
 } from "$/states/main";
@@ -117,9 +122,13 @@ export const useOpenLyricFile = () => {
 					logError("解析项目数据时失败", e);
 				}
 
+				const previousLyrics = store.get(lyricLinesAtom);
+				const hasOpenProject = store.get(activeProjectDirAtom) !== null;
 				setProjectId(resolvedProjectId);
 				setNewLyricLines(lyricData);
 				store.set(startFreshLyricDocumentAtom);
+				// Keep the newly opened lyrics dirty until saved into the open folder project.
+				if (hasOpenProject) store.set(savedLyricLinesAtom, previousLyrics);
 				const suggestedFile = getSuggestedTtmlFileName(lyricData.metadata);
 				const nextFileName =
 					ext === "ttml" ? file.name : (suggestedFile?.fileName ?? file.name);
